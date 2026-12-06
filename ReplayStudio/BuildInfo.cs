@@ -10,6 +10,6 @@ namespace ReplayStudio
         public const string Name = "ReplayStudio";
         public const string Author = "TacoSlayer36";
         public const string Version = "1.0.0";
-        public const string Description = "View and record ReplayMod recordings from your desktop";
+        public const string Description = "View ReplayMod recordings from your desktop";
     }
 }

@@ -1,19 +1,13 @@
 using Il2CppRUMBLE.Managers;
 using Il2CppRUMBLE.Players;
-using Il2CppTMPro;
 using MelonLoader;
 using Newtonsoft.Json;
-using ReplayMod.Core;
 using ReplayMod.Replay;
 using ReplayMod.Replay.Serialization;
 using ReplayStudio.Components;
-using System;
 using System.IO;
 using System.IO.Compression;
-using System.Linq;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UIFramework;
 using static ReplayStudio.StudioData;
 using static Il2CppRUMBLE.Players.Subsystems.PlayerAnimator;
 
@@ -29,7 +23,7 @@ public class Core : MelonMod
 
     public static Core Instance;
     public static ReplayMod.Core.Main ReplayModMain;
-    public static string CurrentReplayPath; // Set via a harmony patch :(
+    public static string CurrentReplayPath => ReplayMod.Replay.Files.ReplayFiles.explorer.CurrentReplayPath;
     const string saveFileName = "replay_studio.json";
 
     public static StudioData StudioData;
@@ -45,23 +39,6 @@ public class Core : MelonMod
     public static GameObject DDOL_GameObjects;
     public static Material DottedLineMat;
 
-    public struct Settings
-    {
-        internal const string USER_DATA = "UserData/ReplayStudio/Settings/";
-        internal const string CONFIG_FILE = "config.cfg";
-
-        public enum EKeyframeType
-        {
-            TrackingKeyframe,
-            TrackingBezierKeyframe,
-            LocRotKeyframe,
-        }
-
-        public static MelonPreferences_Entry<EKeyframeType> KeyframeType;
-        public static MelonPreferences_Entry<bool> RenderKeyframeWidgets;
-        public static MelonPreferences_Entry<int> SplineResolution;
-    }
-
     public static JsonSerializerSettings settings = new JsonSerializerSettings()
     {
         ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
@@ -72,28 +49,17 @@ public class Core : MelonMod
 
     internal static PlayerController LocalPlayerRef => PlayerManager.Instance.localPlayer.Controller;
 
-    public override void OnInitializeMelon()
-    {
-        if (!Directory.Exists(Settings.USER_DATA))
-            Directory.CreateDirectory(Settings.USER_DATA);
-
-        string configPath = Path.Combine(Settings.USER_DATA, Settings.CONFIG_FILE);
-        var tmpCategory = MelonPreferences.CreateCategory("tmp");
-        tmpCategory.SetFilePath(configPath);
-        Settings.RenderKeyframeWidgets = tmpCategory.CreateEntry("ReplayStudio-RenderKeyframeWidgets", true, "Render Keyframe Widgets", "Render the handle widgets for keyframes");
-        Settings.SplineResolution = tmpCategory.CreateEntry("ReplayStudio-SplineResolution", 10, "Spline Resolution", "The amount of steps used to render each spline");
-        Settings.KeyframeType = tmpCategory.CreateEntry("ReplayStudio-KeyframeType", Settings.EKeyframeType.TrackingKeyframe, "Type of keyframe", "Type of keyframe to insert with E");
-
-        UI.RegisterMelon(this, tmpCategory);
-    }
-
 
     public override void OnLateInitializeMelon()
     {
         Instance = this;
+        Config.SetUpUI();
         ReplayModMain = Melon<ReplayMod.Core.Main>.Instance;
         ReplayAPI.onReplayStarted += OnReplayStarted;
         ReplayAPI.onReplayEnded += OnReplayEnded;
+
+        DepthPass.DepthPassMat = GameObjectManager.LoadAssetFromStream<Material>(this, "ReplayStudio.assets.depthpass", "M_DepthPass");
+        DepthPass.DepthPassMat.hideFlags = HideFlags.HideAndDontSave | HideFlags.DontUnloadUnusedAsset;
     }
 
     public override void OnSceneWasLoaded(int buildIndex, string sceneName)
@@ -130,8 +96,8 @@ public class Core : MelonMod
         if (!UIManager.IsHoveringAny)
             ViewController.HandleViewCam();
 
-        if (!UIManager.IsHoveringAny)
-            CameraController.HandleCamera();
+        //if (!UIManager.IsHoveringAny)
+        //    CameraController.HandleCamera();
 
         if (ReplayAPI.IsReplayActive && !UIManager.IsInputBlocked)
         {
@@ -140,61 +106,59 @@ public class Core : MelonMod
                 ReplayMod.Core.Main.Playback.TogglePlayback(ReplayMod.Core.Main.Playback.isPaused);
             }
 
-            if (TimelineController.Instance.IsHovering)
-            {
-                if (Input.GetKeyDown(KeyCode.Delete))
-                {
-                    TimelineController.Instance.DeletePrevKeyframeMarker();
-                    SaveStudioData();
-                }
-
-
-                if (Input.GetKeyDown(KeyCode.I))
-                {
-                    switch (Settings.KeyframeType.Value)
-                    {
-                    case Settings.EKeyframeType.TrackingBezierKeyframe :
-                        CameraController.KeyframeComponent.Capture<TrackingBezierKeyframe, KeyframedObject.FovKeyFrame>();
-                        break;
-                    case Settings.EKeyframeType.TrackingKeyframe :
-                        CameraController.KeyframeComponent.Capture<KeyframedObject.TrackingKeyframe, KeyframedObject.FovKeyFrame>();
-                        break;
-                    case Settings.EKeyframeType.LocRotKeyframe :
-                        CameraController.KeyframeComponent.Capture<KeyframedObject.PositionKeyFrame, KeyframedObject.RotationKeyFrame, KeyframedObject.FovKeyFrame>();
-                        break;
-                    }
-                    SaveStudioData();
-                }
-            }
-
-            if (Input.GetKeyDown(KeyCode.Insert) || Input.GetKeyDown(KeyCode.Keypad0))
-            {
-                    if (CameraController.Enabled)
-                    {
-                        CameraController.ExitCamera();
-                    }
-                    else
-                    {
-                    CameraController.EnterCamera();
-                    }
-                }
-
-            if (Input.GetKeyDown(KeyCode.KeypadPeriod))
-            {
-                CameraController.MapCameraToView();
-            }
-
-            if (Input.GetKeyDown(KeyCode.R)) // TODO: This is temporary
-            {
-                TimelineController.OnKeyframesModified();
-            }
+            //if (TimelineController.Instance.IsHovering)
+            //{
+            //    if (Input.GetKeyDown(KeyCode.Delete))
+            //    {
+            //        TimelineController.Instance.DeletePrevKeyframeMarker();
+            //        SaveStudioData();
+            //    }
+            //
+            //    if (Input.GetKeyDown(KeyCode.I))
+            //    {
+            //        switch (Config.KeyframeType.Value)
+            //        {
+            //            case Config.EKeyframeType.TrackingBezierKeyframe:
+            //                CameraController.KeyframeComponent.Capture<TrackingBezierKeyframe, KeyframedObject.FovKeyFrame>();
+            //                break;
+            //            case Config.EKeyframeType.TrackingKeyframe:
+            //                CameraController.KeyframeComponent.Capture<KeyframedObject.TrackingKeyframe, KeyframedObject.FovKeyFrame>();
+            //                break;
+            //            case Config.EKeyframeType.LocRotKeyframe:
+            //                CameraController.KeyframeComponent.Capture<KeyframedObject.PositionKeyFrame, KeyframedObject.RotationKeyFrame, KeyframedObject.FovKeyFrame>();
+            //                break;
+            //        }
+            //        SaveStudioData();
+            //    }
+            //}
+            //
+            //if (Input.GetKeyDown(KeyCode.Insert) || Input.GetKeyDown(KeyCode.Keypad0))
+            //{
+            //    if (CameraController.Enabled)
+            //    {
+            //        CameraController.ExitCamera();
+            //    }
+            //    else
+            //    {
+            //    CameraController.EnterCamera();
+            //    }
+            //}
+            //
+            //if (Input.GetKeyDown(KeyCode.KeypadPeriod) && !HelperFunctions.IsPressingAny(HelperFunctions.ShiftKeys))
+            //{
+            //    CameraController.MapCameraToView();
+            //}
+            //
+            //if (Input.GetKeyDown(KeyCode.KeypadPeriod) && HelperFunctions.IsPressingAny(HelperFunctions.ShiftKeys))
+            //{
+            //    CameraController.MapViewToCamera();
+            //}
+            //
+            //if (Input.GetKeyDown(KeyCode.R)) // TODO: This is temporary
+            //{
+            //    TimelineController.OnKeyframesModified();
+            //}
         }
-    }
-
-    public override void OnLateUpdate()
-    {
-        if (Rendering.RENDERING)
-            Rendering.HandleRendering();
     }
 
     public override void OnFixedUpdate()
@@ -224,7 +188,18 @@ public class Core : MelonMod
         if (!DesktopMode) return;
 
         if (ViewController.IsViewCamEnabled)
-            ViewController.SetPlayer(false);
+        {
+            if (Config.DisablePlayerWithDetachedCam.EditedValue)
+            {
+                ViewController.SetPlayer(false);
+                ViewController.SetHeadVisibility(false);
+            }
+            else
+            {
+                ViewController.SetPlayer(true);
+                ViewController.SetHeadVisibility(true);
+            }
+        }
     }
 
     internal void RunGlobalInit()
@@ -248,7 +223,7 @@ public class Core : MelonMod
         timeline.GetComponent<TimelineController>()?.Reset();
         if (!ViewController.IsViewCamEnabled && !AssumedInVR) ViewController.SetCameraMode(ViewController.ViewMode.Fly);
 
-        CameraController.InitializeCamera();
+        //CameraController.InitializeCamera();
 
         foreach (var player in ReplayMod.Core.Main.Playback.PlaybackPlayers)
         {
@@ -256,7 +231,7 @@ public class Core : MelonMod
                 player.Controller.gameObject.AddComponent<KeyframedObject>();
         }
 
-        LoadStudioData();
+        //LoadStudioData();
     }
 
     internal void OnReplayEnded(ReplayInfo _)
@@ -288,13 +263,16 @@ public class Core : MelonMod
                     MelonLogger.Msg($"LoadStudioData::({saveFileName}) no such file");
                 }
             }
-            if (!string.IsNullOrEmpty(fileContent))
+            if (!string.IsNullOrEmpty(fileContent) && fileContent != "null")
             {
                 MelonLogger.Msg("Deserializing");
                 MelonLogger.Msg(fileContent);
                 StudioData = JsonConvert.DeserializeObject<StudioData>(fileContent, settings);
-            } else {
+            }
+            else
+            {
                 MelonLogger.Msg($"LoadStudioData::file content is null");
+                StudioData = new();
             }
         }
         else
@@ -332,15 +310,6 @@ public class Core : MelonMod
             {
                 writer.Write(serializedJson);
             }
-        }
-    }
-
-    [HarmonyLib.HarmonyPatch(typeof(ReplayPlayback), nameof(ReplayPlayback.LoadReplay), new Type[] { typeof(string), typeof(bool) })]
-    public static class Patch_ReplayPlayback_LoadReplay
-    {
-        private static void Postfix(string path, bool allowDifferentSceneLoad)
-        {
-            CurrentReplayPath = path;
         }
     }
 }

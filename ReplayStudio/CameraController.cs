@@ -1,3 +1,4 @@
+using Il2CppRUMBLE.Managers;
 using ReplayStudio.Components;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -17,8 +18,12 @@ namespace ReplayStudio
         public static bool Enabled = false;
         public static bool DoMapping = false;
 
+        public static bool CircumventCamera = false;
+
         public static void HandleCamera()
         {
+            if (CircumventCamera) return;
+
             if (DoMapping)
             {
                 CameraController.MapCameraToView();
@@ -40,6 +45,8 @@ namespace ReplayStudio
             Camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             Camera.transform.SetParent(Core.DDOL_GameObjects.transform, true);
 
+            Camera.GetUniversalAdditionalCameraData().antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+
             MoveCameraToMapStart(Core.Instance.ActiveScene);
 
             Camera.nearClipPlane = ViewController.LegacyCamRef.nearClipPlane;
@@ -48,7 +55,6 @@ namespace ReplayStudio
 
             Camera.enabled = Enabled;
             AudioListener.enabled = Enabled;
-
 
             CameraModel = GameObject.Instantiate(Core.DDOL_GameObjects.transform.GetChild(4).gameObject);
 

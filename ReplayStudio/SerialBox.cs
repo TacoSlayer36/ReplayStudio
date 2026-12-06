@@ -37,8 +37,8 @@ namespace ReplayStudio
                 Dictionary<int, Channels> newDict = new();
                 for (int i = 0; i < ReplayMod.Core.Main.Playback.PlaybackPlayers.Length; i++)
                 {
-                    PlayerController player = ReplayMod.Core.Main.Playback.PlaybackPlayers[i].Controller;
-                    KeyframedObject component = player.GetComponent<KeyframedObject>();
+                    PlayerController player = ReplayMod.Core.Main.Playback?.PlaybackPlayers[i]?.Controller;
+                    KeyframedObject component = player?.GetComponent<KeyframedObject>();
                     if (component != null && component.Channels.Count > 0)
                         newDict[i] = component.Channels;
                 }

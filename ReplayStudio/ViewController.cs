@@ -268,7 +268,8 @@ public static class ViewController
 
 		updateCameraModeUI();
 
-		SetPlayer(true);
+        SetPlayer(true);
+        SetHeadVisibility(true);
 
 		if (ReplayAPI.IsReplayActive)
 			ReplayMod.Core.Main.Playback?.UpdateReplayCameraPOV(PlayerManager.Instance.LocalPlayer);
@@ -304,7 +305,16 @@ public static class ViewController
 		isViewUnlocked = false;
 		updateCameraModeUI();
 
-		SetPlayer(false);
+		if (Config.DisablePlayerWithDetachedCam.EditedValue)
+		{
+			SetPlayer(false);
+            SetHeadVisibility(false);
+        }
+		else
+		{
+			SetPlayer(true);
+			SetHeadVisibility(true);
+		}
 
 		if (mode is not ViewMode.POV)
 		{
@@ -350,6 +360,21 @@ public static class ViewController
 
 		PlayerManager.Instance.LocalPlayer.Controller.gameObject.SetActive(enabled);
 		LegacyCamListener.enabled = !enabled;
+	}
+
+	public static void SetHeadVisibility(bool enabled)
+	{
+		var cameraSystem = PlayerManager.Instance.LocalPlayer.Controller.PlayerCamera;
+
+		if (enabled)
+		{
+			if (cameraSystem.DontRenderPlayerHeadCameras.Contains(LegacyCamRef))
+				cameraSystem.DontRenderPlayerHeadCameras.Remove(LegacyCamRef);
+		}
+		else
+		{
+			cameraSystem.DontRenderPlayerHeadCameras.Add(LegacyCamRef);
+		}
 	}
 
 	private static void updateCameraModeUI()

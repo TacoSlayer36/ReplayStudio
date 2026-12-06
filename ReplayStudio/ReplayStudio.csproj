@@ -6,7 +6,69 @@
 
 	<ItemGroup>
 		<Reference Include="C:\Program Files (x86)\Steam\steamapps\common\RUMBLE\MelonLoader\net6\**\*.dll" Private="false" />
-		<Reference Include="C:\Program Files (x86)\Steam\steamapps\common\RUMBLE\MelonLoader\net35\**\*.dll" Private="false" />
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\0Harmony.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\AsmResolver.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\AsmResolver.DotNet.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\AsmResolver.PE.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\AsmResolver.PE.File.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\AssetRipper.Primitives.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\AssetsTools.NET.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\bHapticsLib.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\IndexRange.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\MelonLoader.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\Mono.Cecil.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\Mono.Cecil.Mdb.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\Mono.Cecil.Pdb.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\Mono.Cecil.Rocks.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\MonoMod.ILHelpers.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\MonoMod.RuntimeDetour.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\MonoMod.Utils.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\Newtonsoft.Json.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\Tomlet.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\ValueTupleBridge.dll">
+		  <Private>false</Private>
+		</Reference>
+		<Reference Include="C:\Program Files %28x86%29\Steam\steamapps\common\RUMBLE\MelonLoader\net35\WebSocketDotNet.dll">
+		  <Private>false</Private>
+		</Reference>
 		<Reference Include="C:\Program Files (x86)\Steam\steamapps\common\RUMBLE\MelonLoader\Il2CppAssemblies\**\*.dll" Private="false" />
 		<Reference Include="C:\Program Files (x86)\Steam\steamapps\common\RUMBLE\Mods\UIFramework.dll" Private="false" />
 		<Reference Include="C:\Program Files (x86)\Steam\steamapps\common\RUMBLE\Mods\ReplayMod.dll" Private="false" />
@@ -14,15 +76,17 @@
 
 	<ItemGroup>
 	  <None Remove="assets\AssetBundles - Shortcut.lnk" />
+	  <None Remove="assets\depthpass" />
 	  <None Remove="assets\replaystudio" />
 	</ItemGroup>
 
 	<ItemGroup>
+	  <EmbeddedResource Include="assets\depthpass" />
 	  <EmbeddedResource Include="assets\replaystudio" />
 	</ItemGroup>
 
 	<Target Name="PreBuild" AfterTargets="PreBuildEvent">
-		<Exec Command="taskkill /f /t /im RUMBLE.exe 2>NUL | echo killed rumble" />
+		<Exec Command="taskkill /f /t /im RUMBLE.exe 2&gt;NUL | echo killed rumble" />
 	</Target>
 	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
 		<Exec Command="copy &quot;$(TargetPath)&quot; &quot;C:\Program Files (x86)\Steam\steamapps\common\RUMBLE\Mods\$(TargetFileName)&quot;" />

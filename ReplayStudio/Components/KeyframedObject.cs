@@ -307,7 +307,7 @@ public class KeyframedObject : MonoBehaviour
                 r.transform.localScale *= 0.1f;
                 r.GetComponent<Collider>().excludeLayers = ~0;
                 r.GetComponent<Collider>().includeLayers = 0;
-                r.SetActive(Core.Settings.RenderKeyframeWidgets.Value);
+                r.SetActive(Config.ShowBezierWidgets.Value);
 
                 Material mat = new(Shader.Find("Universal Render Pipeline/Unlit"))
                 {
@@ -319,7 +319,7 @@ public class KeyframedObject : MonoBehaviour
 
                 position = renderer.transform;
 
-                Core.Settings.RenderKeyframeWidgets.OnEntryValueChanged.Subscribe(UpdateRenderer);
+                Config.ShowBezierWidgets.OnEntryValueChanged.Subscribe(UpdateRenderer);
             }
             
             {
@@ -329,7 +329,7 @@ public class KeyframedObject : MonoBehaviour
                 f.transform.localScale *= 0.02f;
                 f.GetComponent<Collider>().excludeLayers = ~0;
                 f.GetComponent<Collider>().includeLayers = 0;
-                f.SetActive(Core.Settings.RenderKeyframeWidgets.Value);
+                f.SetActive(Config.ShowBezierWidgets.Value);
 
                 Material mat = new(Shader.Find("Universal Render Pipeline/Unlit"))
                 {
@@ -341,7 +341,7 @@ public class KeyframedObject : MonoBehaviour
 
                 focus = rendererFocus.transform;
 
-                Core.Settings.RenderKeyframeWidgets.OnEntryValueChanged.Subscribe(UpdateRenderer);
+                Config.ShowBezierWidgets.OnEntryValueChanged.Subscribe(UpdateRenderer);
             }
 
             {
@@ -350,7 +350,7 @@ public class KeyframedObject : MonoBehaviour
                 lineNext = lineNextObj.AddComponent<LineRenderer>();
                 lineNext.material = Core.DottedLineMat;
                 lineNext.widthMultiplier = 0.01f;
-                lineNext.gameObject.SetActive(Core.Settings.RenderKeyframeWidgets.Value);
+                lineNext.gameObject.SetActive(Config.ShowBezierWidgets.Value);
             }
 
             {
@@ -359,7 +359,7 @@ public class KeyframedObject : MonoBehaviour
                 lineFocus = lineFocusObj.AddComponent<LineRenderer>();
                 lineFocus.material = Core.DottedLineMat;
                 lineFocus.widthMultiplier = 0.002f;
-                lineFocus.gameObject.SetActive(Core.Settings.RenderKeyframeWidgets.Value);
+                lineFocus.gameObject.SetActive(Config.ShowBezierWidgets.Value);
             }
         }
 
@@ -404,10 +404,10 @@ public class KeyframedObject : MonoBehaviour
             if (next != null)
             {
                 lineNext?.SetPositions(new Vector3[2] { Position, next.Position});
-                lineNext?.gameObject.SetActive(Core.Settings.RenderKeyframeWidgets.Value);
+                lineNext?.gameObject.SetActive(Config.ShowBezierWidgets.Value);
             }
             lineFocus?.SetPositions(new Vector3[2] { Position, Focus });
-            lineFocus?.gameObject.SetActive(Core.Settings.RenderKeyframeWidgets.Value);
+            lineFocus?.gameObject.SetActive(Config.ShowBezierWidgets.Value);
         }
 
         public override void Render(KeyframedObject keys)
@@ -423,7 +423,7 @@ public class KeyframedObject : MonoBehaviour
                 UnityEngine.Object.DestroyObject(rendererFocus);
                 UnityEngine.Object.DestroyObject(lineFocus);
                 UnityEngine.Object.DestroyObject(lineNext);
-                Core.Settings.RenderKeyframeWidgets.OnEntryValueChanged.Unsubscribe(UpdateRenderer);
+                Config.ShowBezierWidgets.OnEntryValueChanged.Unsubscribe(UpdateRenderer);
             }
         }
 
